@@ -1,9 +1,9 @@
-# Buckets of the platform: the lake, the feature store, application code, MLflow files, and Airflow.
+# Buckets of the platform: the lake, the feature store, Flink checkpoints, MLflow files, and the logs of Airflow tasks.
 resource "aws_s3_bucket" "this" {
   for_each = toset([
     "fraud-lake",
     "fraud-feast",
-    "fraud-code",
+    "fraud-flink",
     "fraud-mlflow",
     "fraud-airflow",
   ])
@@ -26,6 +26,6 @@ resource "aws_s3_bucket_versioning" "this" {
 
   bucket = each.value.id
   versioning_configuration {
-    status = "Enabled" # Airflow requires it, and it is a cheap undo for the other buckets
+    status = "Enabled" # a cheap undo if an object is overwritten or deleted
   }
 }

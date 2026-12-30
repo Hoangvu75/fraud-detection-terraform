@@ -43,8 +43,7 @@ jobs:
       - run: terraform -chdir=aws init -backend=false -lockfile=readonly
       - run: terraform -chdir=aws validate
       - run: '"$RUNNER_TEMP/tflint" --chdir=aws'
-      # airflow.sh builds the path of env.sh at runtime, so shellcheck cannot follow it
-      - run: shellcheck -x -e SC1091 floci/*.sh
+      - run: shellcheck -x floci/*.sh
 
   secrets:
     runs-on: ubuntu-24.04

@@ -1,4 +1,4 @@
-# One VPC for the platform. Airflow, the database, Kafka and the cluster all sit in it.
+# One VPC for the platform. The databases, Kafka and the cluster all sit in it.
 resource "aws_vpc" "this" {
   cidr_block           = "10.0.0.0/16"
   enable_dns_support   = true
@@ -16,7 +16,7 @@ resource "aws_subnet" "private" {
   cidr_block        = each.value
 }
 
-# Airflow will not start unless one group lets its parts talk to each other.
+# The databases, Kafka and the cluster share this group, so they must be able to talk to each other.
 resource "aws_security_group" "this" {
   name   = "fraud"
   vpc_id = aws_vpc.this.id

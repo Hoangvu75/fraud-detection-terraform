@@ -1,35 +1,33 @@
-# Airflow starts the training jobs. Its page is public so a browser on this computer can open it.
-# Through CloudFormation, because aws_mwaa_environment (provider 6.75) crashes on an environment without LastUpdate,
-# which the emulator leaves out until the first update.
-resource "aws_cloudformation_stack" "airflow" {
-  name = "fraud-airflow"
+# Fixed values, because the chart would otherwise make new ones at every render and sign everybody out.
+resource "random_password" "airflow" {
+  length  = 24
+  special = false
+}
 
-  template_body = jsonencode({
-    Resources = {
-      Environment = {
-        Type = "AWS::MWAA::Environment"
-        Properties = {
-          Name                = "fraud"
-          AirflowVersion      = "3.3.1"
-          EnvironmentClass    = "mw1.micro"
-          ExecutionRoleArn    = aws_iam_role.airflow.arn
-          SourceBucketArn     = aws_s3_bucket.this["fraud-airflow"].arn
-          DagS3Path           = "dags/"
-          MaxWorkers          = 1
-          WebserverAccessMode = "PUBLIC_ONLY"
-          NetworkConfiguration = {
-            SecurityGroupIds = [aws_security_group.this.id]
-            SubnetIds        = [for subnet in aws_subnet.private : subnet.id]
-          }
-        }
-      }
-    }
-    Outputs = { Page = { Value = { "Fn::GetAtt" = ["Environment", "WebserverUrl"] } } }
+resource "random_id" "fernet" {
+  byte_length = 32
+}
+
+resource "random_password" "api" {
+  length  = 48
+  special = false
+}
+
+resource "random_password" "jwt" {
+  length  = 48
+  special = false
+}
+
+resource "aws_secretsmanager_secret" "airflow" {
+  name = "fraud/airflow"
+}
+
+resource "aws_secretsmanager_secret_version" "airflow" {
+  secret_id = aws_secretsmanager_secret.airflow.id
+  secret_string = jsonencode({
+    password       = random_password.airflow.result
+    fernet_key     = "${random_id.fernet.b64_url}="
+    api_secret_key = random_password.api.result
+    jwt_secret     = random_password.jwt.result
   })
-
-  # Versioning has to be on before Airflow will accept the bucket
-  depends_on = [
-    aws_s3_bucket_versioning.this,
-    aws_iam_role_policy.airflow,
-  ]
 }
