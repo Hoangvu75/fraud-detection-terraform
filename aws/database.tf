@@ -35,6 +35,11 @@ resource "aws_secretsmanager_secret" "mlflow" {
 resource "aws_secretsmanager_secret_version" "mlflow" {
   secret_id = aws_secretsmanager_secret.mlflow.id
   secret_string = jsonencode({
-    uri = "postgresql://mlflow:${random_password.mlflow.result}@${aws_db_instance.mlflow.address}:${aws_db_instance.mlflow.port}/mlflow"
+    uri      = "postgresql://mlflow:${random_password.mlflow.result}@${aws_db_instance.mlflow.address}:${aws_db_instance.mlflow.port}/mlflow"
+    host     = aws_db_instance.mlflow.address
+    port     = tostring(aws_db_instance.mlflow.port)
+    username = aws_db_instance.mlflow.username
+    password = random_password.mlflow.result
+    dbname   = aws_db_instance.mlflow.db_name
   })
 }

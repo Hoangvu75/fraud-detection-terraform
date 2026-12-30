@@ -22,3 +22,15 @@ resource "aws_msk_cluster" "payments" {
     }
   }
 }
+
+# The names of the brokers are only known after creation, and External Secrets is how the cluster reads values of Terraform.
+resource "aws_secretsmanager_secret" "kafka" {
+  name = "fraud/kafka"
+}
+
+resource "aws_secretsmanager_secret_version" "kafka" {
+  secret_id = aws_secretsmanager_secret.kafka.id
+  secret_string = jsonencode({
+    brokers = aws_msk_cluster.payments.bootstrap_brokers
+  })
+}

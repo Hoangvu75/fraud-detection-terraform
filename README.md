@@ -9,7 +9,8 @@ Platform of a learning project, real-time card fraud detection, on [Floci](https
 | `aws/storage.tf` | Buckets `fraud-lake`, `fraud-feast`, `fraud-code`, `fraud-mlflow`, `fraud-airflow` |
 | `aws/kubernetes.tf` | EKS cluster `fraud` and its role |
 | `aws/database.tf` | RDS PostgreSQL `mlflow` and the secret `fraud/mlflow-database` |
-| `aws/kafka.tf` | MSK cluster `payments` |
+| `aws/dbx.tf` | The secret `fraud/dbx` |
+| `aws/kafka.tf` | MSK cluster `payments` and the secret `fraud/kafka` |
 | `aws/airflow.tf` | MWAA environment `fraud` |
 | `aws/roles.tf` | Roles for Airflow, SageMaker training, and Flink |
 | `aws/outputs.tf` | Kafka brokers, Airflow page, cluster name, database address |
