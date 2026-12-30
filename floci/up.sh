@@ -32,10 +32,9 @@ if [[ "$known_keys" != *"$AWS_ACCESS_KEY_ID"* ]]; then
   aws iam get-user --user-name operator >/dev/null 2>&1 || aws iam create-user --user-name operator >/dev/null
   aws iam attach-user-policy --user-name operator \
     --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
-  while read -r key; do
-    [ -n "$key" ] && [ "$key" != None ] || continue
+  for key in $(aws iam list-access-keys --user-name operator --query 'AccessKeyMetadata[].AccessKeyId' --output text); do
     aws iam delete-access-key --user-name operator --access-key-id "$key"
-  done < <(aws iam list-access-keys --user-name operator --query 'AccessKeyMetadata[].AccessKeyId' --output text | tr '\t' '\n')
+  done
   mkdir -p "$(dirname "$operator_env")"
   umask 077
   # The secret is written to the file and never printed
