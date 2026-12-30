@@ -10,6 +10,10 @@ terraform {
       source  = "hashicorp/random"
       version = "~> 3.9"
     }
+    kafka = {
+      source  = "Mongey/kafka"
+      version = "~> 0.13"
+    }
   }
 
   # The address and the keys come from the environment, so this file names no emulator.
@@ -38,4 +42,13 @@ provider "aws" {
 
   # This computer has no instance metadata service, and the provider would wait for it
   skip_metadata_api_check = true
+}
+
+variable "kafka_address" {
+  default = "localhost:9300" # the broker on this computer; pods use the name in the secret fraud/kafka
+}
+
+provider "kafka" {
+  bootstrap_servers = [var.kafka_address]
+  tls_enabled       = false # the emulator has no TLS
 }

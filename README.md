@@ -11,6 +11,7 @@ Platform of a learning project, real-time card fraud detection, on [Floci](https
 | `aws/database.tf` | RDS PostgreSQL `mlflow` and `airflow`, and the secrets `fraud/mlflow-database` and `fraud/airflow-database` |
 | `aws/dbx.tf` | The secret `fraud/dbx` |
 | `aws/kafka.tf` | MSK cluster `payments` and the secret `fraud/kafka` |
+| `aws/topics.tf` | Kafka topics `payments`, `card_1h`, and `complaints` |
 | `aws/airflow.tf` | The secret `fraud/airflow` |
 | `aws/roles.tf` | Role for SageMaker training |
 | `aws/outputs.tf` | Kafka brokers and cluster name |
