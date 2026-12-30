@@ -1,0 +1,32 @@
+# AWS on this computer. Floci starts the containers of Kafka, Flink, Airflow, SageMaker, PostgreSQL and Kubernetes
+# itself, so it needs the Docker socket, which is as good as root here: every port stays on 127.0.0.1.
+name: fraud
+services:
+  floci:
+    # A nightly build: the newest release, 2.7.0, refuses Airflow 3
+    image: floci/floci:nightly-12292026@sha256:2b49de4754a973eb5eee74c6737d83c632095017d1c24f4b1166acc977443b31
+    container_name: floci
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:4566:4566
+      - 127.0.0.1:8700-8709:8700-8709 # the page of Airflow
+    environment:
+      FLOCI_STORAGE_MODE: hybrid
+      FLOCI_STORAGE_PERSISTENT_PATH: /app/data
+      FLOCI_DOCKER_NETWORK: fraud
+      FLOCI_HOSTNAME: floci
+      FLOCI_BASE_URL: http://floci:4566
+      FLOCI_SERVICES_EKS_DEFAULT_STORAGE_CLASS: "true"
+      FLOCI_SERVICES_RDS_ENDPOINT_HOST: floci # a name; its address changes with every start
+      FLOCI_SERVICES_EKS_NODE_INSTANCE_TYPE: m5.xlarge # 4 CPUs; the default has 2
+    volumes: ["data:/app/data", "/var/run/docker.sock:/var/run/docker.sock"]
+    networks: [fraud]
+  pages: # http://argocd.localhost and the other pages of the cluster
+    image: alpine/socat:1.8.0.3
+    container_name: pages
+    restart: unless-stopped
+    command: tcp-listen:80,fork,reuseaddr tcp:floci-aws-eks-fraud:30080
+    ports: ["127.0.0.1:80:80"]
+    networks: [fraud]
+volumes: {data: {}}
+networks: {fraud: {name: fraud}}
