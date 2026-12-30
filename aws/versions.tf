@@ -45,6 +45,7 @@ provider "aws" {
 }
 
 variable "kafka_address" {
+  type    = string
   default = "localhost:9300" # the broker on this computer; pods use the name in the secret fraud/kafka
 }
 
