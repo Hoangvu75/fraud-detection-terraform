@@ -69,4 +69,5 @@ done
 chmod 600 "$HOME/.kube/fraud"
 
 step "Addresses"
+curl -s http://localhost:4566/_floci/ui >/dev/null # the first visit starts the console
 echo "Floci console  http://localhost:4566/_floci/ui"
